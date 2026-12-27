@@ -1,0 +1,38 @@
+# The access matrix: which job gets which access. This file is the single source of truth.
+# "Example Bank" and every person, system and account in this repository are invented.
+
+groups:   # Active Directory group -> what it gives, and who may approve it
+  APP-Email-User:          {system: Email,        permission: Use mailbox,             owner: E1009, privileged: false}
+  APP-CoreBank-Teller:     {system: Core Banking, permission: Post cash transactions,  owner: E1002, privileged: false}
+  APP-CoreBank-Approver:   {system: Core Banking, permission: Approve transactions,    owner: E1002, privileged: false}
+  APP-CoreBank-ReadOnly:   {system: Core Banking, permission: View accounts,           owner: E1002, privileged: false}
+  APP-Payments-Create:     {system: Payments,     permission: Create payment batches,  owner: E1005, privileged: false}
+  APP-Payments-Release:    {system: Payments,     permission: Release payment batches, owner: E1005, privileged: false}
+  APP-HR-Admin:            {system: HR,           permission: Edit staff records,      owner: E1007, privileged: false}
+  APP-ServiceDesk-Agent:   {system: Service Desk, permission: Work on tickets,         owner: E1009, privileged: false}
+  APP-Audit-ReadOnly:      {system: All systems,  permission: Read audit records,      owner: E1012, privileged: false}
+  PRIV-CoreBank-DBA:       {system: Core Banking, permission: Change the database,     owner: E1002, privileged: true}
+  PRIV-Server-Admin:       {system: Servers,      permission: Administer servers,      owner: E1009, privileged: true}
+  API-Payments-Submit:     {system: Payments API, permission: "payments:submit",       owner: E1005, privileged: false}
+  API-Accounts-Read:       {system: Accounts API, permission: "accounts:read",         owner: E1002, privileged: false}
+
+roles:    # job title from HR -> groups given automatically
+  Teller:                 [APP-Email-User, APP-CoreBank-Teller]
+  Branch Manager:         [APP-Email-User, APP-CoreBank-Approver, APP-CoreBank-ReadOnly]
+  Payments Officer:       [APP-Email-User, APP-Payments-Create]
+  Payments Manager:       [APP-Email-User, APP-Payments-Release]
+  HR Officer:             [APP-Email-User, APP-HR-Admin]
+  IT Support Analyst:     [APP-Email-User, APP-ServiceDesk-Agent]
+  IT Manager:             [APP-Email-User, APP-ServiceDesk-Agent]
+  Security Officer:       [APP-Email-User, APP-Audit-ReadOnly]
+  Internal Auditor:       [APP-Email-User, APP-Audit-ReadOnly, APP-CoreBank-ReadOnly]
+
+conflicts:   # segregation of duties: nobody may hold both
+  - [APP-CoreBank-Teller, APP-CoreBank-Approver]
+  - [APP-Payments-Create, APP-Payments-Release]
+
+# Built-in Active Directory groups that give control of the domain.
+builtin_privileged: [Domain Admins, Enterprise Admins, Schema Admins, Administrators, Account Operators, Backup Operators]
+builtin_allowed: [Administrator]
+
+security_team: [E1011, E1012]    # approve privileged access, and review for people with no manager

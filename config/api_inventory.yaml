@@ -1,0 +1,19 @@
+# Every API that connects bank systems, the service account it uses, and what that account may do.
+- api: Payments API
+  endpoint: https://payments.examplebank.lab/v1
+  direction: Mobile app -> Payments
+  authentication: OAuth 2.0 client credentials
+  service_account: svc-payments
+  owner: E1005
+  groups: [API-Payments-Submit]
+  data: Confidential
+  last_reviewed: 2026-10-05
+- api: Accounts API
+  endpoint: https://accounts.examplebank.lab/v2
+  direction: Mobile app -> Core Banking
+  authentication: Mutual TLS
+  service_account: svc-accounts
+  owner: E1002
+  groups: [API-Accounts-Read]
+  data: Confidential
+  last_reviewed: 2026-02-10
