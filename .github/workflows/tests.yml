@@ -1,0 +1,24 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Rules, without a server
+        run: pytest -q
+      - name: Start a real Active Directory domain (Samba)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends samba samba-ad-dc samba-ad-provision winbind ldb-tools
+          sudo bash lab/setup_ad.sh
+      - name: The full story against Active Directory
+        run: pytest -q tests/test_live_ad.py
+        env:
+          AD_PASSWORD: Lab-Only-Passw0rd!
